@@ -1,6 +1,7 @@
 import argv
 import day1
 import day2
+import day3
 import gleam/dict.{type Dict}
 import gleam/int
 import gleam/io
@@ -15,6 +16,8 @@ const callables = [
   #(["day2", "part1"], #("input/day2.txt", day2.part1)),
   #(["day2", "part2"], #("input/day2.txt", day2.part2)),
   #(["day2", "part2_a"], #("input/day2.txt", day2.part2_a)),
+  #(["day3", "part1"], #("input/day3.txt", day3.part1)),
+  #(["day3", "part2"], #("input/day3.txt", day3.part2)),
 ]
 
 fn get_callables() -> Dict(List(String), #(String, fn(String) -> Int)) {
@@ -46,6 +49,9 @@ pub fn main() -> Nil {
 }
 
 fn get_file_content(filepath: String) -> String {
-  let assert Ok(content) = simplifile.read(from: filepath)
-  content
+  case simplifile.read(from: filepath) {
+    Ok(content) -> content
+
+    Error(_) -> panic as {"Failed to read file: " <> filepath <> "\n"}
+  }
 }

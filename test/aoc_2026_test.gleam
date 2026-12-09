@@ -1,5 +1,6 @@
 import day1
 import day2
+import day3
 import gleam/list
 import gleeunit
 
@@ -39,6 +40,82 @@ const day2_programs2 = [
   #("roygbvroygbvroygbv", 103),
 ]
 
+const day3_maps = [
+  #(
+    "#.###
+.##.#
+##.##
+.#.#.
+.##.#",
+    1,
+  ),
+  #(
+    ".##..
+.##.#
+.....
+#.##.
+..##.",
+    2,
+  ),
+  #(
+    "#.#.#
+.....
+#.#.#
+.....
+#.#.#",
+    5,
+  ),
+  #(
+    "#####
+#####
+#####
+#####
+#####",
+    30,
+  ),
+]
+
+const day3_maps2 = [
+  #(
+    "#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#",
+    6,
+  ),
+  #(
+    "..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..",
+    6,
+  ),
+  #(
+    "#.###
+.##.#
+##.##
+.#.#.
+.##.#",
+    5,
+  ),
+  #(
+    "#######
+#######
+#######
+#######
+#######
+#######
+#######",
+    196,
+  ),
+]
+
 pub fn main() -> Nil {
   gleeunit.main()
 }
@@ -60,5 +137,17 @@ pub fn day2_1_test() {
 pub fn day2_2_test() {
   list.each(day2_programs2, fn(p_d) {
     assert p_d.1 == day2.part2(p_d.0)
+  })
+}
+
+pub fn day3_1_test() {
+  list.each(day3_maps, fn(m_s) {
+    assert m_s.1 == day3.part1(m_s.0)
+  })
+}
+
+pub fn day3_2_test() {
+  list.each(day3_maps2, fn(m_s) {
+    assert m_s.1 == day3.part2(m_s.0)
   })
 }
