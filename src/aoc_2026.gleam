@@ -52,6 +52,6 @@ fn get_file_content(filepath: String) -> String {
   case simplifile.read(from: filepath) {
     Ok(content) -> content
 
-    Error(_) -> panic as {"Failed to read file: " <> filepath <> "\n"}
+    Error(_) -> panic as { "Failed to read file: " <> filepath <> "\n" }
   }
 }
