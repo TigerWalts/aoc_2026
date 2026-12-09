@@ -1,18 +1,108 @@
 import gleam/bool
 import gleam/int
 import gleam/list
+import gleam/order
+import gleam/pair
 import gleam/set.{type Set}
 
 pub fn part1(content: String) -> Int {
+  let trees = parse(set.new(), content, 0, 0)
+  get_positive_tree_pairs(trees)
+  |> count_squares_from_pairs(trees, _, 0)
+}
+
+pub fn part1_a(content: String) -> Int {
   let #(trees, width, height) =
     build_tree_set(content, #(set.new(), 0, 0), 0, 0)
   count_squares(trees, width, height)
 }
 
 pub fn part2(content: String) -> Int {
+  let trees = parse(set.new(), content, 0, 0)
+  get_positive_tree_pairs_rotatable(trees)
+  |> count_squares_from_pairs(trees, _, 0)
+}
+
+pub fn part2_a(content: String) -> Int {
   let #(trees, width, height) =
     build_tree_set(content, #(set.new(), 0, 0), 0, 0)
   count_squares_2(trees, width, height)
+}
+
+fn parse(
+  trees: Set(#(Int, Int)),
+  map: String,
+  x: Int,
+  y: Int,
+) -> Set(#(Int, Int)) {
+  case map {
+    "\n" <> rest -> parse(trees, rest, 0, y + 1)
+
+    "." <> rest -> parse(trees, rest, x + 1, y)
+
+    "#" <> rest -> set.insert(trees, #(x, y)) |> parse(rest, x + 1, y)
+
+    _ -> trees
+  }
+}
+
+fn get_positive_tree_pairs(
+  trees: Set(#(Int, Int)),
+) -> List(#(#(Int, Int), #(Int, Int))) {
+  set.to_list(trees)
+  |> list.combination_pairs
+  |> list.filter_map(fn(tree_pair) {
+    let #(#(a_x, a_y), #(b_x, b_y)) = tree_pair
+    case int.compare(a_x, b_x), int.compare(a_y, b_y) {
+      order.Lt, order.Eq -> Ok(tree_pair)
+
+      order.Gt, order.Eq -> pair.swap(tree_pair) |> Ok
+
+      _, _ -> Error(Nil)
+    }
+  })
+}
+
+fn get_positive_tree_pairs_rotatable(
+  trees: Set(#(Int, Int)),
+) -> List(#(#(Int, Int), #(Int, Int))) {
+  set.to_list(trees)
+  |> list.combination_pairs
+  |> list.filter_map(fn(tree_pair) {
+    let #(#(a_x, a_y), #(b_x, b_y)) = tree_pair
+    case int.compare(a_x, b_x), int.compare(a_y, b_y) {
+      order.Lt, order.Lt | order.Lt, order.Eq -> Ok(tree_pair)
+
+      order.Gt, order.Gt | order.Gt, order.Eq -> pair.swap(tree_pair) |> Ok
+
+      _, _ -> Error(Nil)
+    }
+  })
+}
+
+fn count_squares_from_pairs(
+  trees: Set(#(Int, Int)),
+  tree_pairs: List(#(#(Int, Int), #(Int, Int))),
+  acc: Int,
+) -> Int {
+  case tree_pairs {
+    [] -> acc
+
+    [#(#(a_x, a_y), #(b_x, b_y)), ..rest] -> {
+      let component_a = b_x - a_x
+      let component_b = b_y - a_y
+
+      case
+        set.contains(trees, #(a_x - component_b, a_y + component_a))
+        && set.contains(trees, #(b_x - component_b, b_y + component_a))
+      {
+        False -> acc
+
+        True -> acc + 1
+      }
+      |> count_squares_from_pairs(trees, rest, _)
+    }
+  }
 }
 
 fn build_tree_set(

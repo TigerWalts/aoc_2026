@@ -17,7 +17,9 @@ const callables = [
   #(["day2", "part2"], #("input/day2.txt", day2.part2)),
   #(["day2", "part2_a"], #("input/day2.txt", day2.part2_a)),
   #(["day3", "part1"], #("input/day3.txt", day3.part1)),
+  #(["day3", "part1_a"], #("input/day3.txt", day3.part1_a)),
   #(["day3", "part2"], #("input/day3.txt", day3.part2)),
+  #(["day3", "part2_a"], #("input/day3.txt", day3.part2_a)),
 ]
 
 fn get_callables() -> Dict(List(String), #(String, fn(String) -> Int)) {
