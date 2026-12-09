@@ -1,19 +1,45 @@
 import argv
 import day1
 import day2
+import gleam/dict.{type Dict}
+import gleam/int
+import gleam/io
+import gleam/list
+import gleam/pair
+import gleam/string
 import simplifile
 
+const callables = [
+  #(["day1", "part1"], #("input/day1.txt", day1.part1)),
+  #(["day1", "part2"], #("input/day1.txt", day1.part2)),
+  #(["day2", "part1"], #("input/day2.txt", day2.part1)),
+  #(["day2", "part2"], #("input/day2.txt", day2.part2)),
+  #(["day2", "part2_a"], #("input/day2.txt", day2.part2_a)),
+]
+
+fn get_callables() -> Dict(List(String), #(String, fn(String) -> Int)) {
+  dict.from_list(callables)
+}
+
+fn callables_to_string(indent: String) -> String {
+  callables
+  |> list.map(fn(args_data) {
+    indent <> { pair.first(args_data) |> string.join(" ") }
+  })
+  |> string.join("\n")
+}
+
 pub fn main() -> Nil {
-  case argv.load().arguments {
-    ["day1", "part1"] ->
-      get_file_content("input/day1.txt") |> day1.part1 |> echo
-    ["day1", "part2"] ->
-      get_file_content("input/day1.txt") |> day1.part2 |> echo
-    ["day2", "part1"] ->
-      get_file_content("input/day2.txt") |> day2.part1 |> echo
-    ["day2", "part2"] ->
-      get_file_content("input/day2.txt") |> day2.part2 |> echo
-    _ -> panic as "Expected a day arg and a part arg, e.g. 'day1 part1'"
+  case dict.get(get_callables(), argv.load().arguments) {
+    Ok(#(file, func)) ->
+      { { get_file_content(file) |> func |> int.to_string } <> "\n" }
+      |> io.print
+    Error(_) ->
+      io.print(
+        "Expected a day arg and a part arg, e.g. 'day1 part1':\n"
+        <> callables_to_string("  ")
+        <> "\n",
+      )
   }
 
   Nil

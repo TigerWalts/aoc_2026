@@ -7,9 +7,17 @@ pub fn part1(content: String) -> Int {
   run(content, 0)
 }
 
-pub fn part2(content: String) -> Int {
+pub fn part2_a(content: String) -> Int {
   reprogram(content)
   |> run(0)
+}
+
+pub fn part2(content: String) -> Int {
+  let #(program, repeats) =
+    count(content, dict.new())
+    |> reduce(["r", "v", "b", "g", "y", "o"], "", 0)
+
+  { repeats * 6 } + run(program, 0)
 }
 
 fn run(program: String, distance: Int) -> Int {
@@ -77,6 +85,24 @@ fn recompile(
         Error(_) -> recompile(counts, rest, into)
       }
     }
+  }
+}
+
+fn reduce(
+  counts: Dict(String, Int),
+  keys: List(String),
+  program: String,
+  repeats: Int,
+) -> #(String, Int) {
+  case keys {
+    [] -> #(program, repeats)
+
+    [key, ..rest] ->
+      case dict.get(counts, key) {
+        Ok(x) -> reduce(counts, rest, program <> key, repeats + x - 1)
+
+        Error(_) -> reduce(counts, rest, program, repeats)
+      }
   }
 }
 
