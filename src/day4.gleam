@@ -59,7 +59,7 @@ fn parse(
 
     _, _, _ ->
       panic as {
-        "Unexpected nex character: [start]"
+        "Unexpected next character: [start]"
         <> string.slice(content, 0, 16)
         <> "[...]"
       }

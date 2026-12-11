@@ -2,6 +2,7 @@ import day1
 import day2
 import day3
 import day4
+import day5
 import gleam/list
 import gleeunit
 
@@ -141,6 +142,8 @@ b?g??
 ?????
 ?r??v?r"
 
+const day5_content = "[9] [*9] [/2] [1->9] [oct] [bksp]"
+
 pub fn main() -> Nil {
   gleeunit.main()
 }
@@ -183,4 +186,8 @@ pub fn day4_1_test() {
 
 pub fn day4_2_test() {
   assert 16 == day4.part2(day4_part2_content)
+}
+
+pub fn day5_1_test() {
+  assert 4268 == day5.part1(day5_content)
 }
