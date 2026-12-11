@@ -1,6 +1,7 @@
 import day1
 import day2
 import day3
+import day4
 import gleam/list
 import gleeunit
 
@@ -116,6 +117,14 @@ const day3_maps2 = [
   ),
 ]
 
+const day4_content =
+  "rgbrgbrgbr
+?rv
+o??v???y
+??bg?v??
+??b?????
+???"
+
 pub fn main() -> Nil {
   gleeunit.main()
 }
@@ -151,3 +160,10 @@ pub fn day3_2_test() {
     assert m_s.1 == day3.part2(m_s.0)
   })
 }
+
+pub fn day4_1_test() {
+  assert 16 == day4.part1(day4_content)
+}
+// pub fn day4_2_test() {
+//   assert -1 == day4.part2(day4_content)
+// }

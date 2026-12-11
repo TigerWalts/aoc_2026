@@ -3,3 +3,4 @@
 /build
 /input
 erl_crash.dump
+.vscode/settings.json
