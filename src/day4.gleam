@@ -7,37 +7,57 @@ type Stripe {
   Readable(String)
 }
 
+type ParseMode {
+  IgnoreNewlines
+  DelimitNewlines
+}
+
 pub fn part1(content: String) -> Int {
-  parse(content, [], [])
+  parse(content, [], [], DelimitNewlines)
   |> list.map(find_shortest_instruction_length)
   |> list.fold(0, int.add)
 }
 
-// pub fn part2(content: String) -> Int {
-//   todo
-// }
+pub fn part2(content: String) -> Int {
+  parse(content, [], [], IgnoreNewlines)
+  |> list.map(find_shortest_instruction_length)
+  |> list.fold(0, int.add)
+}
 
 fn parse(
   content: String,
   barcode: List(Stripe),
   barcodes: List(List(Stripe)),
+  parsemode: ParseMode,
 ) -> List(List(Stripe)) {
-  case content, barcode {
-    "", [] -> list.reverse(barcodes)
-    "", barcode -> [list.reverse(barcode), ..barcodes] |> list.reverse
+  case content, barcode, parsemode {
+    "", [], _ -> list.reverse(barcodes)
+    "", barcode, _ -> [list.reverse(barcode), ..barcodes] |> list.reverse
 
-    "\r\n" <> rest, barcode | "\n" <> rest, barcode ->
-      parse(rest, [], [list.reverse(barcode), ..barcodes])
+    "\r\n" <> rest, barcode, DelimitNewlines
+    | "\n" <> rest, barcode, DelimitNewlines
+    -> parse(rest, [], [list.reverse(barcode), ..barcodes], parsemode)
 
-    "?" <> rest, barcode -> parse(rest, [Illegible, ..barcode], barcodes)
-    "r" <> rest, barcode -> parse(rest, [Readable("r"), ..barcode], barcodes)
-    "o" <> rest, barcode -> parse(rest, [Readable("o"), ..barcode], barcodes)
-    "y" <> rest, barcode -> parse(rest, [Readable("y"), ..barcode], barcodes)
-    "g" <> rest, barcode -> parse(rest, [Readable("g"), ..barcode], barcodes)
-    "b" <> rest, barcode -> parse(rest, [Readable("b"), ..barcode], barcodes)
-    "v" <> rest, barcode -> parse(rest, [Readable("v"), ..barcode], barcodes)
+    "\r\n" <> rest, barcode, IgnoreNewlines
+    | "\n" <> rest, barcode, IgnoreNewlines
+    -> parse(rest, barcode, barcodes, parsemode)
 
-    _, _ ->
+    "?" <> rest, barcode, _ ->
+      parse(rest, [Illegible, ..barcode], barcodes, parsemode)
+    "r" <> rest, barcode, _ ->
+      parse(rest, [Readable("r"), ..barcode], barcodes, parsemode)
+    "o" <> rest, barcode, _ ->
+      parse(rest, [Readable("o"), ..barcode], barcodes, parsemode)
+    "y" <> rest, barcode, _ ->
+      parse(rest, [Readable("y"), ..barcode], barcodes, parsemode)
+    "g" <> rest, barcode, _ ->
+      parse(rest, [Readable("g"), ..barcode], barcodes, parsemode)
+    "b" <> rest, barcode, _ ->
+      parse(rest, [Readable("b"), ..barcode], barcodes, parsemode)
+    "v" <> rest, barcode, _ ->
+      parse(rest, [Readable("v"), ..barcode], barcodes, parsemode)
+
+    _, _, _ ->
       panic as {
         "Unexpected nex character: [start]"
         <> string.slice(content, 0, 16)
