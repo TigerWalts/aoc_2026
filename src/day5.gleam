@@ -14,7 +14,13 @@ type Button {
 
 pub fn part1(content: String) -> Int {
   let buttons = parse(content, [])
-  generate_results(buttons, buttons, #(set.new(), 0), 1, 3)
+  generate_results(buttons, buttons, #(set.new(), 0), 1, 3, apply_normal)
+  |> set.fold(0, int.add)
+}
+
+pub fn part2(content: String) -> Int {
+  let buttons = parse(content, [])
+  generate_results_no_max(buttons, buttons, #(set.new(), 0), apply_max_4_digits)
   |> set.fold(0, int.add)
 }
 
@@ -113,6 +119,7 @@ fn generate_results(
   set_acc: #(Set(Int), Int),
   from: Int,
   to: Int,
+  apply: fn(Int, Button) -> Int,
 ) -> Set(Int) {
   case from > to, rest_buttons {
     True, _ -> set_acc.0
@@ -123,13 +130,68 @@ fn generate_results(
       let new_acc = apply(set_acc.1, button)
       let new_set = set.insert(set_acc.0, new_acc)
       let new_set =
-        generate_results(buttons, buttons, #(new_set, new_acc), from + 1, to)
-      generate_results(buttons, rest_buttons, #(new_set, set_acc.1), from, to)
+        generate_results(
+          buttons,
+          buttons,
+          #(new_set, new_acc),
+          from + 1,
+          to,
+          apply,
+        )
+      generate_results(
+        buttons,
+        rest_buttons,
+        #(new_set, set_acc.1),
+        from,
+        to,
+        apply,
+      )
     }
   }
 }
 
-fn apply(a: Int, button: Button) -> Int {
+fn generate_results_no_max(
+  buttons: List(Button),
+  rest_buttons: List(Button),
+  set_acc: #(Set(Int), Int),
+  apply: fn(Int, Button) -> Int,
+) -> Set(Int) {
+  let results_set = set_acc.0
+  let acc = set_acc.1
+  case rest_buttons {
+    [] -> results_set
+
+    [button, ..rest_buttons] -> {
+      let new_acc = apply(acc, button)
+      case set.contains(results_set, new_acc) {
+        True -> generate_results_no_max(buttons, rest_buttons, set_acc, apply)
+
+        False -> {
+          let new_set = set.insert(results_set, new_acc)
+          let new_set =
+            generate_results_no_max(
+              buttons,
+              buttons,
+              #(new_set, new_acc),
+              apply,
+            )
+          generate_results_no_max(buttons, rest_buttons, #(new_set, acc), apply)
+        }
+      }
+    }
+  }
+}
+
+fn apply_max_4_digits(a: Int, button: Button) -> Int {
+  let result = apply_normal(a, button)
+  case result > 9999 {
+    False -> result
+
+    True -> a
+  }
+}
+
+fn apply_normal(a: Int, button: Button) -> Int {
   case button {
     Append(b) -> { a * 10 } + b
 

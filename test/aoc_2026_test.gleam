@@ -191,3 +191,7 @@ pub fn day4_2_test() {
 pub fn day5_1_test() {
   assert 4268 == day5.part1(day5_content)
 }
+
+pub fn day5_2_test() {
+  assert 35_332_647 == day5.part2(day5_content)
+}
