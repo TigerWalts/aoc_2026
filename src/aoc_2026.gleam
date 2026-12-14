@@ -4,6 +4,7 @@ import day2
 import day3
 import day4
 import day5
+import day6
 import gleam/dict.{type Dict}
 import gleam/int
 import gleam/io
@@ -26,6 +27,7 @@ const callables = [
   #(["day4", "part2"], #("input/day4.txt", day4.part2)),
   #(["day5", "part1"], #("input/day5.txt", day5.part1)),
   #(["day5", "part2"], #("input/day5.txt", day5.part2)),
+  #(["day6", "part1"], #("input/day6.txt", day6.part1)),
 ]
 
 fn get_callables() -> Dict(List(String), #(String, fn(String) -> Int)) {

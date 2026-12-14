@@ -1,3 +1,4 @@
+import day6
 import day1
 import day2
 import day3
@@ -144,6 +145,14 @@ b?g??
 
 const day5_content = "[9] [*9] [/2] [1->9] [oct] [bksp]"
 
+const day6_content = "7-8
+6-9,8
+1-4,6
+5-7,6,2
+9-2,4
+3-1
+8-3"
+
 pub fn main() -> Nil {
   gleeunit.main()
 }
@@ -194,4 +203,8 @@ pub fn day5_1_test() {
 
 pub fn day5_2_test() {
   assert 35_332_647 == day5.part2(day5_content)
+}
+
+pub fn day6_1_test() {
+  assert 6 == day6.part1(day6_content)
 }
