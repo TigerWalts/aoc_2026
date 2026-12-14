@@ -1,5 +1,4 @@
 import gleam/int
-import gleam/result
 import gleam/set.{type Set}
 import gleam/string
 
@@ -34,49 +33,23 @@ fn parse(content: String, buttons: List(Button)) -> List(Button) {
 
     "[oct]" <> rest -> parse(rest, [Octal, ..buttons])
 
-    "[*0]" <> rest -> parse(rest, [Multiply(0), ..buttons])
-    "[*1]" <> rest -> parse(rest, [Multiply(1), ..buttons])
-    "[*2]" <> rest -> parse(rest, [Multiply(2), ..buttons])
-    "[*3]" <> rest -> parse(rest, [Multiply(3), ..buttons])
-    "[*4]" <> rest -> parse(rest, [Multiply(4), ..buttons])
-    "[*5]" <> rest -> parse(rest, [Multiply(5), ..buttons])
-    "[*6]" <> rest -> parse(rest, [Multiply(6), ..buttons])
-    "[*7]" <> rest -> parse(rest, [Multiply(7), ..buttons])
-    "[*8]" <> rest -> parse(rest, [Multiply(8), ..buttons])
-    "[*9]" <> rest -> parse(rest, [Multiply(9), ..buttons])
+    "[*" <> rest -> parse_last_digit(rest, buttons, Multiply)
 
     "[/0]" <> _ -> panic as "Cannot divide by 0!"
-    "[/1]" <> rest -> parse(rest, [Divide(1), ..buttons])
-    "[/2]" <> rest -> parse(rest, [Divide(2), ..buttons])
-    "[/3]" <> rest -> parse(rest, [Divide(3), ..buttons])
-    "[/4]" <> rest -> parse(rest, [Divide(4), ..buttons])
-    "[/5]" <> rest -> parse(rest, [Divide(5), ..buttons])
-    "[/6]" <> rest -> parse(rest, [Divide(6), ..buttons])
-    "[/7]" <> rest -> parse(rest, [Divide(7), ..buttons])
-    "[/8]" <> rest -> parse(rest, [Divide(8), ..buttons])
-    "[/9]" <> rest -> parse(rest, [Divide(9), ..buttons])
+    "[/" <> rest -> parse_last_digit(rest, buttons, Divide)
 
-    "[0]" <> rest -> parse(rest, [Append(0), ..buttons])
-    "[1]" <> rest -> parse(rest, [Append(1), ..buttons])
-    "[2]" <> rest -> parse(rest, [Append(2), ..buttons])
-    "[3]" <> rest -> parse(rest, [Append(3), ..buttons])
-    "[4]" <> rest -> parse(rest, [Append(4), ..buttons])
-    "[5]" <> rest -> parse(rest, [Append(5), ..buttons])
-    "[6]" <> rest -> parse(rest, [Append(6), ..buttons])
-    "[7]" <> rest -> parse(rest, [Append(7), ..buttons])
-    "[8]" <> rest -> parse(rest, [Append(8), ..buttons])
-    "[9]" <> rest -> parse(rest, [Append(9), ..buttons])
+    "[0->" <> rest -> parse_last_digit(rest, buttons, Replace(0, _))
+    "[1->" <> rest -> parse_last_digit(rest, buttons, Replace(1, _))
+    "[2->" <> rest -> parse_last_digit(rest, buttons, Replace(2, _))
+    "[3->" <> rest -> parse_last_digit(rest, buttons, Replace(3, _))
+    "[4->" <> rest -> parse_last_digit(rest, buttons, Replace(4, _))
+    "[5->" <> rest -> parse_last_digit(rest, buttons, Replace(5, _))
+    "[6->" <> rest -> parse_last_digit(rest, buttons, Replace(6, _))
+    "[7->" <> rest -> parse_last_digit(rest, buttons, Replace(7, _))
+    "[8->" <> rest -> parse_last_digit(rest, buttons, Replace(8, _))
+    "[9->" <> rest -> parse_last_digit(rest, buttons, Replace(9, _))
 
-    "[0->" <> rest -> parse_replacement(rest, 0, buttons)
-    "[1->" <> rest -> parse_replacement(rest, 1, buttons)
-    "[2->" <> rest -> parse_replacement(rest, 2, buttons)
-    "[3->" <> rest -> parse_replacement(rest, 3, buttons)
-    "[4->" <> rest -> parse_replacement(rest, 4, buttons)
-    "[5->" <> rest -> parse_replacement(rest, 5, buttons)
-    "[6->" <> rest -> parse_replacement(rest, 6, buttons)
-    "[7->" <> rest -> parse_replacement(rest, 7, buttons)
-    "[8->" <> rest -> parse_replacement(rest, 8, buttons)
-    "[9->" <> rest -> parse_replacement(rest, 9, buttons)
+    "[" <> rest -> parse_last_digit(rest, buttons, Append)
 
     content ->
       panic as {
@@ -87,22 +60,22 @@ fn parse(content: String, buttons: List(Button)) -> List(Button) {
   }
 }
 
-fn parse_replacement(
+fn parse_last_digit(
   content: String,
-  match: Int,
   buttons: List(Button),
+  button_constructor: fn(Int) -> Button,
 ) -> List(Button) {
   case content {
-    "0]" <> rest -> parse(rest, [Replace(match, 0), ..buttons])
-    "1]" <> rest -> parse(rest, [Replace(match, 1), ..buttons])
-    "2]" <> rest -> parse(rest, [Replace(match, 2), ..buttons])
-    "3]" <> rest -> parse(rest, [Replace(match, 3), ..buttons])
-    "4]" <> rest -> parse(rest, [Replace(match, 4), ..buttons])
-    "5]" <> rest -> parse(rest, [Replace(match, 5), ..buttons])
-    "6]" <> rest -> parse(rest, [Replace(match, 6), ..buttons])
-    "7]" <> rest -> parse(rest, [Replace(match, 7), ..buttons])
-    "8]" <> rest -> parse(rest, [Replace(match, 8), ..buttons])
-    "9]" <> rest -> parse(rest, [Replace(match, 9), ..buttons])
+    "0]" <> rest -> parse(rest, [button_constructor(0), ..buttons])
+    "1]" <> rest -> parse(rest, [button_constructor(1), ..buttons])
+    "2]" <> rest -> parse(rest, [button_constructor(2), ..buttons])
+    "3]" <> rest -> parse(rest, [button_constructor(3), ..buttons])
+    "4]" <> rest -> parse(rest, [button_constructor(4), ..buttons])
+    "5]" <> rest -> parse(rest, [button_constructor(5), ..buttons])
+    "6]" <> rest -> parse(rest, [button_constructor(6), ..buttons])
+    "7]" <> rest -> parse(rest, [button_constructor(7), ..buttons])
+    "8]" <> rest -> parse(rest, [button_constructor(8), ..buttons])
+    "9]" <> rest -> parse(rest, [button_constructor(9), ..buttons])
 
     content ->
       panic as {
@@ -199,13 +172,32 @@ fn apply_normal(a: Int, button: Button) -> Int {
 
     Divide(b) -> a / b
 
-    Replace(b, c) ->
-      string.replace(int.to_string(a), int.to_string(b), int.to_string(c))
-      |> int.parse
-      |> result.unwrap(0)
+    Replace(b, c) -> replace_digit(a, b, c)
 
-    Octal -> int.to_base8(a) |> int.parse |> result.unwrap(0)
+    Octal -> octal_display(a)
 
     Backspace -> a / 10
+  }
+}
+
+fn octal_display(number: Int) -> Int {
+  case number / 8 {
+    0 -> number
+
+    prefix -> 10 * octal_display(prefix) + number % 8
+  }
+}
+
+fn replace_digit(number: Int, from: Int, to: Int) -> Int {
+  let digit = number % 10
+  let digit = case digit == from {
+    True -> to
+
+    False -> digit
+  }
+  case number < 10 {
+    True -> digit
+
+    False -> 10 * replace_digit(number / 10, from, to) + digit
   }
 }
