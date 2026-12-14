@@ -1,9 +1,9 @@
-import day6
 import day1
 import day2
 import day3
 import day4
 import day5
+import day6
 import gleam/list
 import gleeunit
 
@@ -145,7 +145,8 @@ b?g??
 
 const day5_content = "[9] [*9] [/2] [1->9] [oct] [bksp]"
 
-const day6_content = "7-8
+const day6_content =
+  "7-8
 6-9,8
 1-4,6
 5-7,6,2
